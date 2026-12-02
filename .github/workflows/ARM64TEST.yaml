@@ -34,7 +34,8 @@ jobs:
           rm -f /etc/apt/trusted.gpg.d/microsoft*
 
           apt-get update
-          apt-get install -y parted kpartx qemu-user-static wget curl unzip zip dosfstools exfat-fuse exfatprogs console-data e2fsprogs jstest-gtk joy2key xboxdrv git gdisk libfuse2
+          apt-get install -y parted kpartx qemu-user-binfmt wget curl unzip zip dosfstools exfat-fuse exfatprogs console-data e2fsprogs jstest-gtk joy2key git gdisk libfuse2
+
 
       - name: Build and Embed into Raspberry Pi Lite Image
         run: |
