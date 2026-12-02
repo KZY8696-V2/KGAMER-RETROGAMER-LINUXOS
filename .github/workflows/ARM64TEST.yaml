@@ -36,7 +36,6 @@ jobs:
           apt-get update
           apt-get install -y parted kpartx qemu-user-binfmt wget curl unzip zip dosfstools exfat-fuse exfatprogs console-data e2fsprogs jstest-gtk joy2key git gdisk libfuse2
 
-
       - name: Build and Embed into Raspberry Pi Lite Image
         run: |
           [[ $EUID -ne 0 ]] && exec sudo /bin/bash "$0" "$@"
@@ -97,7 +96,11 @@ jobs:
           mount --bind /dev mnt/dev
           mount --bind /dev/pts mnt/dev/pts
 
-          cp /usr/bin/qemu-aarch64-static mnt/usr/bin/
+          if [ -f /usr/bin/qemu-aarch64-static ]; then
+              cp /usr/bin/qemu-aarch64-static mnt/usr/bin/
+          elif [ -f /usr/bin/qemu-aarch64 ]; then
+              cp /usr/bin/qemu-aarch64 mnt/usr/bin/qemu-aarch64-static || true
+          fi
 
           chroot mnt systemctl disable raspi-config 2>/dev/null || true
           chroot mnt systemctl disable firstboot 2>/dev/null || true
@@ -129,7 +132,7 @@ jobs:
               xserver-xorg-video-fbdev xserver-xorg-input-libinput \
               libgl1-mesa-dri libegl1 libgles2 mesa-vulkan-drivers libgbm1 libdrm2 drm-info \
               mpv ffmpeg \
-              console-setup pcmanfm chromium libpcre2-8-0 jstest-gtk joy2key xboxdrv \
+              console-setup pcmanfm chromium libpcre2-8-0 jstest-gtk joy2key \
               bluetooth bluez bluez-tools network-manager wireless-tools wpasupplicant \
               desktop-file-utils libgdk-pixbuf-2.0-0 libgtk-3-0 \
               libpng16-16 libpng-tools libjpeg62-turbo libfreetype6 zlib1g \
@@ -841,7 +844,7 @@ jobs:
           ls -lh mnt/boot/ || true
           echo "=================================================="
 
-          rm -f mnt/usr/bin/qemu-aarch64-static
+          rm -f mnt/usr/bin/qemu-aarch64-static mnt/usr/bin/qemu-aarch64
           sync
 
           umount mnt/dev/pts || true
